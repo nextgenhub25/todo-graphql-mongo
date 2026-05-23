@@ -1,0 +1,64 @@
+import { gql, useQuery } from '@apollo/client'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
+
+type User = {
+  id: string
+  name: string
+  email: string
+  role: string
+}
+
+type UsersResponse = {
+  users: User[]
+}
+
+
+const QUERY_ALL_USERS = gql`
+  query GetAllUsers {
+    users {
+      id
+      name
+      email
+      role
+    }
+  }
+`;
+export const Route = createFileRoute('/dashboard/users/')({
+  component: RouteComponent,
+})
+
+function RouteComponent() {
+  const { data, loading, error } = useQuery<UsersResponse>(QUERY_ALL_USERS)
+  const navigate = useNavigate();
+
+  if (loading) return <p>Loading...</p>
+
+  if (error) {
+    console.log(error);
+    return <p>Error Fetching Users</p>;
+  }
+  return (
+    <div className="px-10 md:px-20">
+      <h2 className="font-bold text-2xl mb-4">All Users</h2>
+      <div className="grid grid-cols-1 md:grid-cols-3 justify-between items-center gap-6">
+        {data?.users.map(user => (
+          <div className="rounded-md border-gray-400 shadow-md hover:scale-105 transition-all ease-in-out cursor-pointer" key={user.id}>
+            <div className="relative z-40 flex flex-col justify-center items-center gap-4">
+              <h2 className='font-bold text-center text-2xl py-6'>{user.name}</h2>
+              <mark className='block'>{user.email}</mark>
+              <small className='capitalize pb-4'>{user.role}</small>
+              <button
+                onClick={() =>
+                  navigate({
+                    to: "/dashboard/users/$id",
+                    params: { id: user.id },
+                  })
+                }
+                className='mb-6 px-3 py-2 w-full rounded-md text-white  mx-2 flex justify-center bg-teal-500 cursor-pointer'>View</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
